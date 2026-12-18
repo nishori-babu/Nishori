@@ -1,4 +1,33 @@
-<!doctype html>
+<script>
+let qrBtn=document.createElement('button');qrBtn.textContent='😍 Quick reaction emoji';
+setClose.before(qrBtn);
+if(!localStorage.qr)localStorage.qr='❤️,😂,😘,🥺,😮';
+qrBtn.onclick=()=>{let v=prompt('Emoji gula comma diye dao',localStorage.qr);if(v)localStorage.qr=v};
+let picker=document.createElement('div');
+picker.style.cssText='display:none;position:fixed;bottom:110px;left:50%;transform:translateX(-50%);background:#fff;border-radius:30px;padding:8px 14px;z-index:101;box-shadow:0 4px 20px #0003;font-size:26px';
+document.body.append(picker);
+let targetMsg=null,lastTap=0,lastEl=null;
+chat.addEventListener('click',e=>{
+ let m=e.target.closest('#chat>*');if(!m||m.id=='ty')return;
+ let now=Date.now();
+ if(now-lastTap<350&&lastEl==m){
+  targetMsg=m;picker.innerHTML='';
+  localStorage.qr.split(',').forEach(em=>{
+   let s=document.createElement('span');s.textContent=em.trim();s.style.cursor='pointer';
+   s.onclick=()=>{
+    let old=targetMsg.querySelector('.react');
+    if(old&&old.textContent==em.trim())old.remove();
+    else{if(!old){old=document.createElement('span');old.className='react';old.style.cssText='position:absolute;bottom:-10px;right:8px;background:#fff;border-radius:12px;padding:1px 6px;font-size:15px;box-shadow:0 2px 6px #0002';targetMsg.style.position='relative';targetMsg.append(old)}old.textContent=em.trim()}
+    picker.style.display='none';
+   };
+   picker.append(s);
+  });
+  picker.style.display='block';
+ }
+ lastTap=now;lastEl=m;
+});
+document.addEventListener('click',e=>{if(!picker.contains(e.target)&&e.target.closest('#chat>*')==null)picker.style.display='none'});
+</script><!doctype html>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Nishori</title>
 <style>
