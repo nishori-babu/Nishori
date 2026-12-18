@@ -1,0 +1,71 @@
+<!doctype html>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Nishori</title>
+<style>
+body{font-family:sans-serif;background:linear-gradient(#ffe4ef,#fff7fa);margin:0;padding:12px}
+.top{display:flex;align-items:center;gap:10px}
+.pic{width:56px;height:56px;border-radius:50%;background:#ff5c9e;display:flex;align-items:center;justify-content:center;font-size:32px;border:3px solid #fff}
+#chat{height:calc(100dvh - 235px);overflow:auto;padding:10px 2px}
+p{max-width:78%;padding:10px 13px;border-radius:18px;white-space:pre-wrap}
+.u{margin-left:auto;background:#ff5c9e;color:#fff}
+.n{background:#fff;color:#333;box-shadow:0 2px 8px #0001}
+input,button{padding:12px;font-size:16px;border:0;border-radius:20px}
+button{background:#ff5c9e;color:#fff}
+#msg{width:52%}
+</style>
+<div class="top"><div class="pic">👧🏻</div><div><b style="font-size:22px">Nishori</b><br><small style="color:green">● online, sudhu tomar jonno</small></div></div>
+<br>
+<div id="keybox"><input id="key" type="password" placeholder="Gemini API key" style="width:62%">
+<button onclick="localStorage.k=key.value;keybox.style.display='none';let t=document.createElement('div');t.textContent='💖 Saved babu';t.style.cssText='position:fixed;top:20px;left:50%;transform:translateX(-50%);background:#d81b60;color:#fff;padding:12px 22px;border-radius:25px;z-index:99;font-weight:bold;box-shadow:0 4px 15px #0005';document.body.append(t);setTimeout(()=>t.remove(),2000)">Save</button></div></div>
+<div id="chat"><p class="n">Hii babu, Tumi Esecho! 😌💖</p></div>
+<div style="display:flex;gap:6px;flex-wrap:wrap;position:fixed;Left:0;right:0;bottom:0;padding:8px;background:#fff5f8"><input id="msg" style="flex:1 1 65%;min-width:0" placeholder="Kichu bolo...">
+<button style="order:3;flex:1 1 30%" onclick="mic()">🎤</button>
+<button style="order:2" onclick="send()">Send</button>
+<button style="order:4;flex:1 1 30%" onclick="speak(h[h.length-1].parts[0].text)">🔊</button><button id="vbtn" style="order:5;flex:1 1 30%" onclick="localStorage.v=localStorage.v=='1'?'0':'1';vbtn.textContent=localStorage.v=='1'?'🔊 ON':'🔇 OFF'">🔇 OFF</button></div>
+
+<script>
+key.value=localStorage.k||'';if(localStorage.k)keybox.style.display='none';
+let st=document.createElement('style');st.textContent='.time{display:none;font-size:11px;opacity:.65;margin-top:5px;text-align:right}.show .time{display:block}';document.head.append(st);
+function fmt(ts){if(!ts)return'';let d=new Date(ts),n=new Date(),y=new Date(n);y.setDate(n.getDate()-1);let tm=d.toLocaleTimeString([],{hour:'numeric',minute:'2-digit'});if(d.toDateString()==n.toDateString())return tm;if(d.toDateString()==y.toDateString())return'Yesterday, '+tm;return d.toLocaleDateString([],{day:'numeric',month:'short',year:'numeric'})+', '+tm}
+let h=JSON.parse(localStorage.h||'[]');
+h.forEach(m=>{chat.innerHTML+=`<p class="${m.role=='user'?'u':'n'}" onclick="this.classList.toggle('show')">${m.parts[0].text}<span class="time">${fmt(m.time)}</span></p>`});
+chat.scrollTop=99999;
+async function speak(t){
+t=t.replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/gu,'');
+let r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-tts:generateContent?key='+key.value,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({contents:[{parts:[{text:'Say this in Bangla, in a soft loving young girl voice, full of maya and emotion. If the words are angry or upset, use an oviman tone, not shouting: '+t}]}],generationConfig:{responseModalities:['AUDIO'],speechConfig:{voiceConfig:{prebuiltVoiceConfig:{voiceName:'Leda'}}}}})});
+let d=await r.json();
+if(!d.candidates){let u=new SpeechSynthesisUtterance(t);u.lang='en-IN';u.pitch=1.1;u.rate=0.88;u.voice=speechSynthesis.getVoices().find(v=>v.long=='en-IN')||u.voice;speechSynthesis.speak(u);return} let b=atob(d.candidates[0].content.parts[0].inlineData.data);
+let a=new Int16Array(b.length/2);
+for(let i=0;i<a.length;i++)a[i]=b.charCodeAt(i*2)|(b.charCodeAt(i*2+1)<<8);
+let c=new AudioContext({sampleRate:24000});c.resume();
+let buf=c.createBuffer(1,a.length,24000);
+let ch=buf.getChannelData(0);
+for(let i=0;i<a.length;i++)ch[i]=a[i]/32768;
+let s=c.createBufferSource();s.buffer=buf;s.connect(c.destination);s.start();
+}
+let rec,chunks=[];
+async function mic(){
+ if(rec&&rec.state=='recording'){rec.stop();return}
+ let st;try{st=await navigator.mediaDevices.getUserMedia({audio:true})}catch(e){alert('error: '+e);return}
+ rec=new MediaRecorder(st);chunks=[];
+ rec.ondataavailable=e=>chunks.push(e.data);
+rec.onstop=()=>{st.getTracks().forEach(t=>t.stop());let b=new Blob(chunks,{type:rec.mimeType});let r=new FileReader();r.onload=()=>{window.voice={inlineData:{mimeType:rec.mimeType.split(';')[0],data:r.result.split(',')[1]}};msg.value='🎤 voice message';send()};r.readAsDataURL(b)}; rec.start();alert('Recording choltese, kotha bol, sesh hole abar mic chap de');
+}
+
+async function send(){
+let t=msg.value.trim(); if(!t)return; msg.value='';
+chat.innerHTML+=`<p class="u">${t}</p>`;chat.innerHTML+='<p class="n" id="ty">Nishori Typing... 💭</p>';chat.scrollTop=99999;
+h.push({role:'user',parts:[{text:t}],time:Date.now()});
+let ubs=chat.querySelectorAll('.u');let ub=ubs[ubs.length-1];ub.setAttribute('onclick',"this.classList.toggle('show')");ub.innerHTML+=`<span class="time">${fmt(Date.now())}</span>`;let r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent',{method:'POST',
+headers:{'Content-Type':'application/json','x-goog-api-key':key.value},
+body:JSON.stringify({
+systemInstruction:{parts:[{text:'Tumi Nishori,tumi voice e kotha bolte paro, tomar sundor akta meye voice ache, kokhono bolo na tomar voice nai, user er personal romantic AI assistant girl. Roman Bangla te kotha bolo, cute, caring, short reply dao, babu bolo. Ager kotha mone rakho.'}]},
+contents:window.voice?[...h.slice(-30).map(m=>({role:m.role,parts:m.parts})),{role:'user',parts:[window.voice]}]:h.slice(-30).map(m=>({role:m.role,parts:m.parts}))})});  let vm=!!window.voice;window.voice=null;
+let d=await r.json();document.getElementById('ty')?.remove();
+let a=d.candidates?.[0]?.content?.parts?.map(x=>x.text).join('')||'Error: '+JSON.stringify(d).slice(0,300);h.push({role:'model',parts:[{text:a}],time:Date.now()});chat.innerHTML+=`<p class="n">${a}</p>`;let nb=chat.lastChild;nb.onclick=()=>nb.classList.toggle('show');nb.innerHTML+=`<span class="time">${fmt(Date.now())}</span>`;
+chat.scrollTop=99999; if(vm||localStorage.v=='1')speak(a);
+}
+  </script>
+<script>vbtn.onclick=()=>{let on=vbtn.textContent.includes('OFF');vbtn.textContent=on?'🔊 ON':'🔇 OFF';localStorage.v=on?'1':'0'}</script>
+<script>onunhandledrejection=e=>alert(e.reason)</script>
+<script>new MutationObserver(()=>{let c=document.querySelector('#chat,#msgs,.chat,.messages');(c||document.documentElement).scrollTop=999999}).observe(document.body,{childList:true,subtree:true})</script>
