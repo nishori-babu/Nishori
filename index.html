@@ -69,3 +69,7 @@ chat.scrollTop=99999; if(vm||localStorage.v=='1')speak(a);
 <script>vbtn.onclick=()=>{let on=vbtn.textContent.includes('OFF');vbtn.textContent=on?'🔊 ON':'🔇 OFF';localStorage.v=on?'1':'0'}</script>
 <script>onunhandledrejection=e=>alert(e.reason)</script>
 <script>new MutationObserver(()=>{let c=document.querySelector('#chat,#msgs,.chat,.messages');(c||document.documentElement).scrollTop=999999}).observe(document.body,{childList:true,subtree:true})</script>
+<script>
+let sv=localStorage.getItem('chatHTML');if(sv)chat.innerHTML=sv;
+new MutationObserver(()=>{let c=chat.cloneNode(true);c.querySelector('#ty')?.remove();localStorage.setItem('chatHTML',c.innerHTML)}).observe(chat,{childList:true});
+</script>
