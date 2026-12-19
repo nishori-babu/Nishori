@@ -153,4 +153,5 @@ chat.addEventListener('click',e=>{
  qrLast=now;qrEl=m;
 });
 setInterval(()=>{document.querySelectorAll('#chat>*').forEach(m=>{if(m.id=='ty'||m.querySelector('.tm2'))return;let tm=m.querySelector('.time');if(tm&&tm.textContent.trim())return;let t=tm||document.createElement('span');t.className='tm2';t.textContent=new Date().toLocaleTimeString([],{hour:'numeric',minute:'2-digit'});t.style.cssText='display:block;text-align:right;font-size:10px;opacity:.6;margin-top:2px';if(!tm)m.append(t)})},600);
+let lp;document.addEventListener('pointerdown',e=>{let m=e.target.closest('#chat>*');if(!m||m.id=='ty')return;lp=setTimeout(()=>{if(confirm('Delete this message?'))m.remove()},600)});['pointerup','pointermove','pointercancel'].forEach(x=>document.addEventListener(x,()=>clearTimeout(lp)));
 </script>
