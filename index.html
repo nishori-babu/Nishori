@@ -157,4 +157,5 @@ setInterval(()=>{document.querySelectorAll('#chat>*').forEach(m=>{if(m.id=='ty'|
   let lp2;document.addEventListener('pointerdown',e=>{let m=e.target.closest('#chat>*');if(!m||m.id=='ty')return;lp2=setTimeout(()=>{if(confirm('Delete this message?'))m.remove()},700)});['pointerup','pointercancel'].forEach(x=>document.addEventListener(x,()=>clearTimeout(lp2)));
 setInterval(()=>{document.querySelectorAll('#chat>*').forEach(m=>{if(m.id=='ty'||m.querySelector('.rp'))return;m.style.position='relative';let b=document.createElement('button');b.className='rp';b.textContent='↩';b.style.cssText='position:absolute;top:0;right:2px;background:none;border:none;font-size:13px;opacity:.6';b.onclick=e=>{e.stopPropagation();let t=m.innerText.split('\n')[0].slice(0,50);msg.value='↩ '+t+'\n'+msg.value;msg.focus()};m.appendChild(b)})},500);
  setInterval(()=>document.querySelectorAll('.rp').forEach(b=>{b.style.padding='0';b.style.width='24px';b.style.height='24px'}),600);
+ setInterval(()=>document.querySelectorAll('.rp').forEach(b=>{b.style.color='#d81b60';b.style.zIndex='5'}),600);
 </script>
