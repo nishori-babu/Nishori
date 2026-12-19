@@ -56,7 +56,7 @@ async function send(){
 let t=msg.value.trim(); if(!t)return; msg.value='';
 chat.innerHTML+=`<p class="u">${t}</p>`;chat.innerHTML+='<p class="n" id="ty">Nishori Typing... 💭</p>';chat.scrollTop=99999;
 h.push({role:'user',parts:[{text:t}],time:Date.now()});
-let ubs=chat.querySelectorAll('.u');let ub=ubs[ubs.length-1];ub.setAttribute('onclick',"this.classList.toggle('show')");ub.innerHTML+=`<span class="time">${fmt(Date.now())}</span>`;let r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-lite:generateContent',{method:'POST',
+let ubs=chat.querySelectorAll('.u');let ub=ubs[ubs.length-1];ub.setAttribute('onclick',"this.classList.toggle('show')");ub.innerHTML+=`<span class="time">${fmt(Date.now())}</span>`;let r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent',{method:'POST',
 headers:{'Content-Type':'application/json','x-goog-api-key':key.value},
 body:JSON.stringify({
 systemInstruction:{parts:[{text:'Tumi Nishori,tumi voice e kotha bolte paro, tomar sundor akta meye voice ache, kokhono bolo na tomar voice nai, user er personal romantic AI assistant girl. Roman Bangla te kotha bolo, cute, caring, short reply dao, babu bolo. Ager kotha mone rakho.'}]},
